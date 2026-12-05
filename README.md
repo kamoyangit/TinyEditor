@@ -58,6 +58,27 @@ python -m venv .venv
 
 モデルを手動でダウンロードする場合、README の `mv` は `move`、`hf` は `.venv\Scripts\hf.exe` に読み替えてください。
 
+#### 任意のフォルダから起動する
+
+`bin\tinyeditor.bat` を PATH に追加すると、任意のフォルダで `tinyeditor` と入力するだけで起動できます。カレントディレクトリは維持されるため、ファイルパス欄に `.\foo.py` と入力できます。
+
+```powershell
+$dir = "$env:USERPROFILE\TinyEditor\bin"
+$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
+if ($userPath -notlike "*$dir*") {
+    [Environment]::SetEnvironmentVariable("Path", "$userPath;$dir", "User")
+}
+```
+
+新しいターミナルを開いてから実行します。
+
+```powershell
+cd C:\work\myproject
+tinyeditor
+```
+
+`bin\tinyeditor.bat` はリポジトリルートを `PYTHONPATH` に追加し、`.venv\Scripts\python.exe -m src.editor` を実行します。`model_config.yaml` はスクリプトの位置を基準に読み込まれます。
+
 ### GPU を使う場合
 
 `n_gpu_layers: -1` で全レイヤーを GPU にオフロードできます。GPU バックエンドを有効にして `llama-cpp-python` をビルドする必要があります。
@@ -219,6 +240,8 @@ TinyEditor/
 ├── AGENTS.md
 ├── models/
 │   └── qwen3.5-4b.gguf   # ローカルのみ（.gitignore で除外）
+├── bin/
+│   └── tinyeditor.bat
 ├── tests/
 │   └── test_editor.py
 └── src/

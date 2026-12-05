@@ -35,6 +35,10 @@ GENERATION_PROMPT = (
 
 _CODE_BLOCK_PATTERN = re.compile(r"```(?:python)?\s*\n(.*?)```", re.DOTALL)
 
+# 任意のカレントディレクトリから起動しても設定とモデルを解決できるよう、
+# このファイルの位置（src/）からリポジトリルートを求める。
+ROOT = Path(__file__).resolve().parents[1]
+
 
 class ConfirmOverwriteScreen(ModalScreen[bool]):
     """既存ファイルへの上書き確認ダイアログ。"""
@@ -155,7 +159,7 @@ class EditorApp(App):
     def _load_engine(self) -> None:
         """モデルのロードをバックグラウンドで行う。"""
         try:
-            engine = LLMEngine()
+            engine = LLMEngine(ROOT / "model_config.yaml")
         except Exception as exc:  # UI にエラーを表示する
             self.call_from_thread(self._on_engine_error, exc)
         else:
