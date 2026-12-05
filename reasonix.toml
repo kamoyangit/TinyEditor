@@ -1,0 +1,16 @@
+[project]
+name = "python-editor-ai"
+version = "0.1.0"
+
+# Reasonix自身が使うLLM（開発用。アプリのLLMとは別）
+default_model = "deepseek-flash"
+
+[[providers]]
+name = "deepseek-flash"
+kind = "openai"
+base_url = "https://api.deepseek.com"
+model = "deepseek-v4-flash"
+api_key_env = "DEEPSEEK_API_KEY"
+
+[agent]
+tools = ["bash", "read_file", "write_file"]

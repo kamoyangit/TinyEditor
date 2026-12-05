@@ -1,0 +1,7 @@
+# editor.py の実行に必要な依存
+llama-cpp-python>=0.3
+textual>=0.80
+pyyaml>=6.0
+
+# Hugging Face からモデルを自動ダウンロードする場合に必要（README の方法2/3）
+huggingface_hub>=0.23
