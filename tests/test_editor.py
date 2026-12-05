@@ -11,7 +11,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import src.editor as editor_module
-from src.editor import EditorApp
+from src.editor import ConfirmOverwriteScreen, EditorApp
 
 
 class FakeLLMEngine:
@@ -126,6 +126,48 @@ async def test_save_and_open_file(fake_engine, tmp_path):
         assert editor.text == "print('hello')\n"
 
 
+async def test_save_existing_file_can_be_cancelled(fake_engine, tmp_path):
+    app = EditorApp()
+    target = tmp_path / "existing.py"
+    target.write_text("old\n", encoding="utf-8")
+    async with app.run_test() as pilot:
+        await _start(app, pilot)
+        editor = app.query_one("#editor", TextArea)
+        filepath = app.query_one("#filepath", Input)
+
+        editor.load_text("new\n")
+        filepath.value = str(target)
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+
+        assert isinstance(app.screen, ConfirmOverwriteScreen)
+
+        await pilot.click("#no")
+        await pilot.pause()
+
+        assert target.read_text(encoding="utf-8") == "old\n"
+        assert editor.text == "new\n"
+
+
+async def test_save_existing_file_overwrites_when_confirmed(fake_engine, tmp_path):
+    app = EditorApp()
+    target = tmp_path / "existing.py"
+    target.write_text("old\n", encoding="utf-8")
+    async with app.run_test() as pilot:
+        await _start(app, pilot)
+        editor = app.query_one("#editor", TextArea)
+        filepath = app.query_one("#filepath", Input)
+
+        editor.load_text("new\n")
+        filepath.value = str(target)
+        await pilot.press("ctrl+s")
+        await pilot.pause()
+        await pilot.click("#yes")
+        await pilot.pause()
+
+        assert target.read_text(encoding="utf-8") == "new\n"
+
+
 async def test_open_missing_file_leaves_editor_unchanged(fake_engine, tmp_path):
     app = EditorApp()
     async with app.run_test() as pilot:
@@ -173,3 +215,8 @@ async def test_llm_is_not_called_while_busy(fake_engine):
         await pilot.pause()
 
         assert app.engine.messages == []
+
+
+def test_prompts_reject_embedded_instructions():
+    assert "従わず" in editor_module.REVIEW_PROMPT
+    assert "埋め込まない" in editor_module.GENERATION_PROMPT
